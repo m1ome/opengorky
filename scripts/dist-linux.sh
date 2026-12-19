@@ -27,7 +27,8 @@ docker run --rm "$@" -v "$ROOT":/src:ro -v "$ROOT/zig-out/dist":/out -v opengork
     sh scripts/build-ffmpeg.sh /work/zig-out/ffmpeg >/dev/null 2>&1
     sh scripts/build-sdl3.sh /work/zig-out/sdl3
     SDL=/work/zig-out/sdl3/prefix/lib/libSDL3.so.0
-    zig build -Doptimize=ReleaseSafe -Dviewer-optimize="$OPT" -Dstrip=true -Dversion="$VER" -Dtool=false \
+    # baseline: without it Zig targets the build machine (AVX-512 on CI) and crashes on older CPUs.
+    zig build -Dcpu=baseline -Doptimize=ReleaseSafe -Dviewer-optimize="$OPT" -Dstrip=true -Dversion="$VER" -Dtool=false \
       -Dffmpeg-prefix=/work/zig-out/ffmpeg/prefix -Dsdl-prefix=/work/zig-out/sdl3/prefix -Dbundle-rpath="\$ORIGIN/lib" -p /work/zig-out/b
     ARCH=$(uname -m)
     D=/work/zig-out/opengorky
